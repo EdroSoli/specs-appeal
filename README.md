@@ -22,6 +22,7 @@ Say what you need it for and how much you can pay. Specs Appeal shows the best o
 - Read what the parts mean, in simple words
 - Compare up to three, side by side
 - See where every price comes from, and on which day
+- See when a price is old
 - Use it in English or in Arabic
 
 ## Start it
@@ -41,7 +42,7 @@ The idea, the design and the rest of the code are mine.
 
 ## How I checked it
 
-22 automatic tests pass. They check how the shop lists are read, that every product has a price with a source, that nothing is over the budget, and that the needs change the order.
+23 automatic tests pass. They check how the shop lists are read, that every product has a price with a source, that nothing is over the budget, and that the needs change the order.
 
 To run the tests yourself:
 
@@ -63,6 +64,7 @@ I did not test the products. The marks come from the parts, and the marks for ca
 
 - `collect.py` reads the four shops, and joins them with the prices in `data/by_hand.json`.
 - `engine.js` gives every product marks from 0 to 10, with the same rules for all. Your needs decide which marks count most. A good price helps a little.
+- A laptop or phone price is old after 30 days, and a car price after 60. Old prices are marked and go down in the list.
 - Nobody pays to be higher, and there are no adverts.
 
 ### Get new prices
@@ -99,6 +101,7 @@ To add a product by hand, open `code/data/by_hand.json` and write the price, the
 - اعرف ما الجيد وما ليس جيدًا
 - قارن حتى ثلاثة جنبًا إلى جنب
 - اعرف من أين يأتي كل سعر وفي أي يوم
+- اعرف متى يكون السعر قديمًا
 - استخدمه بالإنجليزية أو بالعربية
 
 </div>

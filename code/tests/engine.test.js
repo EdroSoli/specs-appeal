@@ -18,3 +18,9 @@ test("wishes are respected", () => {
 });
 test("every product can be explained in simple words", () => { for (const x of items) { const e = Engine.explain(x); assert.ok(e.length >= 3, x.id); assert.ok(!/undefined|NaN/.test(JSON.stringify(e)), x.id); } });
 test("links to other shops are safe", () => { for (const x of items) for (const [, u] of Engine.elsewhere(x)) assert.match(u, /^https:\/\/[^<>\s"]+$/); });
+test("an old price is marked and falls back", () => {
+  const x = { kind: "phone", day: "2026-12-01" }, state = (today, kind = "phone") => Engine.age({ ...x, kind }, today).state;
+  assert.deepEqual([state("2026-12-31"), state("2027-01-01"), state("2027-01-01", "car"), state("2027-04-01")], ["fresh", "old", "fresh", "gone"]);
+  const now = rank({ kind: "phone", needs: ["photo"], today: "2026-12-23" }), later = rank({ kind: "phone", needs: ["photo"], today: "2027-06-01" });
+  assert.ok(now.every((r) => r.price === "fresh")); assert.ok(later.every((r) => r.price === "gone" && r.score <= 6));
+});

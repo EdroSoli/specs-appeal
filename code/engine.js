@@ -13,6 +13,13 @@
   // Money: inside the budget is full points. A little over loses much, and far over goes away.
   const money = (price, most) => (!most || price <= most ? 1 : price <= most * 1.08 ? 0.75 : 0);
 
+  // How long a price can be believed, in days. Shops change a phone every week, and a car list every month.
+  const FRESH = { laptop: 30, phone: 30, car: 60 };
+  function age(x, today) {
+    const days = Math.round((Date.parse(today + "T00:00Z") - Date.parse(x.day + "T00:00Z")) / 864e5), limit = FRESH[x.kind];
+    return { days, state: days <= limit ? "fresh" : days <= 3 * limit ? "old" : "gone" };
+  }
+
   function weights(kind, needs) {
     const sum = {};
     for (const n of needs) for (const [k, w] of Object.entries(NEEDS[kind][n]?.[1] || {})) sum[k] = (sum[k] || 0) + w;
@@ -39,7 +46,8 @@
       const value = dear > cheap ? 1 - (Math.log(x.price) - Math.log(cheap)) / (Math.log(dear) - Math.log(cheap)) : 1;
       const score = Math.max(0, (fit - hole) * 0.88 + value * 1.2) * money(x.price, want.most);
       const sorted = [...keys].sort((a, b) => w[b] * x.marks[b] - w[a] * x.marks[a]);
-      return { x, score: Math.min(10, score), over: !!want.most && x.price > want.most, good: sorted.filter((k) => x.marks[k] >= 7).slice(0, 3).map((k) => WORDS[k][0]), bad: [...keys].sort((a, b) => w[b] - w[a]).filter((k) => x.marks[k] < 4.5).slice(0, 2).map((k) => WORDS[k][1]) };
+      const price = want.today ? age(x, want.today).state : "fresh";
+      return { x, price, score: Math.min(10, score) * { fresh: 1, old: 0.93, gone: 0.6 }[price], over: !!want.most && x.price > want.most, good: sorted.filter((k) => x.marks[k] >= 7).slice(0, 3).map((k) => WORDS[k][0]), bad: [...keys].sort((a, b) => w[b] - w[a]).filter((k) => x.marks[k] < 4.5).slice(0, 2).map((k) => WORDS[k][1]) };
     }).sort((a, b) => b.score - a.score || a.x.price - b.x.price);
   }
 
@@ -70,6 +78,6 @@
   const shops = { laptop: { IT: [["Idealo", "https://www.idealo.it/risultati.html?q="], ["Amazon.it", "https://www.amazon.it/s?k="], ["Trovaprezzi", "https://www.trovaprezzi.it/categoria.aspx?libera="]], EG: [["Amazon.eg", "https://www.amazon.eg/-/en/s?k="], ["Jumia", "https://www.jumia.com.eg/catalog/?q="]] }, car: { IT: [["AutoScout24", "https://www.google.com/search?q=site%3Aautoscout24.it+"], ["alVolante", "https://www.google.com/search?q=site%3Aalvolante.it+listino+"]], EG: [["Hatla2ee", "https://www.google.com/search?q=site%3Ahatla2ee.com+"], ["ContactCars", "https://www.google.com/search?q=site%3Acontactcars.com+"]] } };
   shops.phone = shops.laptop;
   const elsewhere = (x) => shops[x.kind][x.land].map(([n, u]) => [n, u + encodeURIComponent(x.name.replace(/,.*$/, "").replace(/ \(.*\)/, ""))]);
-  root.Engine = { NEEDS, WORDS, rank, weights, money, explain, elsewhere };
+  root.Engine = { FRESH, age, NEEDS, WORDS, rank, weights, money, explain, elsewhere };
   if (typeof module !== "undefined") module.exports = root.Engine;
 })(typeof window === "undefined" ? {} : window);

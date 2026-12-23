@@ -1,7 +1,8 @@
 (() => {
   const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v != null && v !== false) k in e ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids.filter((k) => k != null && k !== "")); return e; };
-  const { items, made } = window.DATA, PAGE = 8;
+  const { items, made } = window.DATA, PAGE = 8, today = new Date().toISOString().slice(0, 10);
+  const REPORT = (x) => `mailto:abode_na200151@outlook.com?subject=${encodeURIComponent("Specs Appeal: " + x.name)}&body=${encodeURIComponent(`This price or part is wrong:\n${x.name}, ${x.price} (${x.shop}, ${x.day})\n${x.url}\n\nWhat is right: `)}`;
   const LANDS = { IT: ["Italy", "EUR", "en-IE"], EG: ["Egypt", "EGP", "en-EG"] }, KIND = { laptop: ["Laptop", "laptops"], phone: ["Phone", "phones"], car: ["Car", "cars"] };
   const MARK = { speed: "Speed", game: "Games", carry: "Easy to carry", battery: "Battery", screen: "Screen", space: "Space", memory: "Memory", camera: "Camera", life: "Updates", small: "Small", room: "Room", cheap: "Cheap to run", comfort: "Comfort", fun: "Fun", status: "Special", easy: "Easy in the city" };
   const EXTRA = { laptop: ["System", "os", [["", "Any"], ["Windows", "Windows"], ["macOS", "Mac"]]], phone: ["System", "os", [["", "Any"], ["Android", "Android"], ["iOS", "iPhone"]]], car: ["Engine", "fuel", [["", "Any"], ["petrol", "Petrol, diesel, LPG"], ["hybrid", "Hybrid"], ["electric", "Electric"]]] };
@@ -28,18 +29,18 @@
     const tick = el("input", { type: "checkbox", checked: picked.has(x.id) }); tick.onchange = () => { tick.checked && picked.size < 3 ? picked.add(x.id) : picked.delete(x.id); tick.checked = picked.has(x.id); tray(); };
     return el("li", { className: i < 3 ? "top" : "" },
       el("div", { className: "place" }, el("b", {}, i + 1), el("span", {}, r.score.toFixed(1))),
-      el("div", { className: "body" }, el("h3", { "data-raw": "1" }, x.name), el("p", { className: "price" }, x.kind === "car" && !x.used ? "from " : x.used && x.kind === "car" ? "about " : "", el("b", {}, price(x.price)), x.used ? el("span", { className: "used" }, "Used") : "", r.over ? el("span", { className: "used" }, "A little over your budget") : ""),
+      el("div", { className: "body" }, el("h3", { "data-raw": "1" }, x.name), el("p", { className: "price" }, x.kind === "car" && !x.used ? "from " : x.used && x.kind === "car" ? "about " : "", el("b", {}, price(x.price)), x.used ? el("span", { className: "used" }, "Used") : "", r.over ? el("span", { className: "used" }, "A little over your budget") : "", r.price !== "fresh" ? el("span", { className: "used old" }, r.price === "old" ? "Old price, check it" : "Very old price") : ""),
         r.good.length ? el("p", { className: "good" }, "Good: " + r.good.join(", ") + ".") : "", r.bad.length ? el("p", { className: "bad" }, "But: " + r.bad.join(", ") + ".") : "",
         el("details", {}, el("summary", {}, "Explain it simply"), el("dl", {}, ...Engine.explain(x).flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)]))),
         el("p", { className: "links" }, el("a", { href: x.url, target: "_blank", rel: "noopener" }, /\.(?:com|net|it)$/.test(x.shop) ? "Open in the shop" : "Where the price comes from"), ...Engine.elsewhere(x).map(([n, u]) => el("a", { href: u, target: "_blank", rel: "noopener" }, n)), el("label", { className: "pick" }, tick, " Compare")),
-        el("p", { className: "from" }, `${x.shop}, ${nice(x.day)}`)),
+        el("p", { className: "from" }, `${x.shop}, ${nice(x.day)}`), el("p", { className: "from" }, x.kind === "car" ? "The marks are my own estimate, not a test." : "The marks come from the parts, not from a test.", " ", el("a", { href: REPORT(x) }, "Something is wrong"))),
       bars(x, keys));
   }
   function tray() { $("#tray").hidden = !picked.size; $("#traytext").textContent = picked.size === 1 ? "Choose one or two more" : `${picked.size} chosen`; $("#compare").disabled = picked.size < 2; }
 
   function draw() {
-    want.most = most(); want.needs = want.needs.filter((n) => Engine.NEEDS[want.kind][n]);
-    try { localStorage.setItem("specs-want", JSON.stringify(want)); } catch { /* private window */ }
+    want.most = most(); want.today = today; want.needs = want.needs.filter((n) => Engine.NEEDS[want.kind][n]);
+    try { localStorage.setItem("specs-want", JSON.stringify({ ...want, today: undefined })); } catch { /* private window */ }
     document.body.dataset.kind = want.kind;
     choices($("#kinds"), Object.entries(KIND).map(([k, [n]]) => [k, n, THING[k]]), (v) => want.kind === v, (v) => { want.kind = v; want.needs = []; want.os = want.fuel = ""; want.slide = v === "car" ? 50 : 45; picked.clear(); tray(); });
     choices($("#lands"), Object.entries(LANDS).map(([k, [n]]) => [k, n]), (v) => want.land === v, (v) => { want.land = v; picked.clear(); tray(); });
