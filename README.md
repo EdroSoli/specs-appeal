@@ -6,7 +6,7 @@
 
 ![The first page of Specs Appeal, with its questions](assets/home.png)
 
-**Status:** Working software, not online yet.
+**Status:** Online. [Try it live](https://edrosoli.github.io/specs-appeal/)
 
 **Built with:** JavaScript, HTML, CSS, Python
 
@@ -25,7 +25,7 @@ Say what you need it for and how much you can pay. Specs Appeal shows the best o
 
 ## Start it
 
-Download the project and open `code/index.html` in your browser. You need nothing else.
+[Open it online](https://edrosoli.github.io/specs-appeal/), or download the project and open `code/index.html` in your browser. You need nothing else.
 
 ![Cars for the needs of the user](assets/cars.png)
 
