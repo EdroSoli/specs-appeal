@@ -22,6 +22,7 @@ Say what you need it for and how much you can pay. Specs Appeal shows the best o
 - Read what the parts mean, in simple words
 - Compare up to three, side by side
 - See where every price comes from, and on which day
+- Use it in English or in Arabic
 
 ## Start it
 
@@ -34,13 +35,13 @@ Say what you need it for and how much you can pay. Specs Appeal shows the best o
 This project stands on open work. Thank you to the people who made it.
 
 - [Perfume Finder](https://github.com/ahmedmetered/perfume-finder) by Ahmed Metered (MIT licence): the idea to ask simple questions first and then to rank. The code, the marks and the design here are new.
-- The public price lists of two shops in Egypt, Compumarts and Kimostore, and news sites for Italy and for cars. Every price has its source.
+- The open product lists of four shops: Yeppon in Italy, and CompuMarts, Kimo Store and Dream 2000 in Egypt. The prices of the cars come from alVolante, Dastechno and ContactCars. Every price has its source and its day.
 
 The idea, the design and the rest of the code are mine.
 
 ## How I checked it
 
-19 automatic tests pass. They check how the shop lists are read, that every product has a price with a source, that nothing is over the budget, and that the needs change the order.
+22 automatic tests pass. They check how the shop lists are read, that every product has a price with a source, that nothing is over the budget, and that the needs change the order.
 
 To run the tests yourself:
 
@@ -53,14 +54,14 @@ node --test
 
 ## What is missing
 
-I did not test the products. The marks come from the parts, and the marks for cars are my own estimates. There are 280 products, so many good ones are not here. The prices for Italy and for cars are added by hand.
+I did not test the products. The marks come from the parts, and the marks for cars are my own estimates. There are 1,073 products. The parts are read from the text of the shop, so one can be wrong. The prices for cars are added by hand.
 
 <details>
 <summary><b>More details</b></summary>
 
 ### How it works
 
-- `collect.py` reads the two shops in Egypt, and joins them with the prices in `data/by_hand.json`.
+- `collect.py` reads the four shops, and joins them with the prices in `data/by_hand.json`.
 - `engine.js` gives every product marks from 0 to 10, with the same rules for all. Your needs decide which marks count most. A good price helps a little.
 - Nobody pays to be higher, and there are no adverts.
 
@@ -79,12 +80,28 @@ To add a product by hand, open `code/data/by_hand.json` and write the price, the
 |---|---|
 | `code/index.html`, `code/style.css`, `code/app.js` | the page |
 | `code/engine.js` | the marks, the order and the simple words |
+| `code/language.js`, `code/arabic.js` | the Arabic version |
 | `code/collect.py` | collects the products |
 | `code/data.js` | the collected products |
 | `code/data/by_hand.json` | prices added by hand, with source and day |
 | `code/tests/` | tests |
 
 </details>
+
+<div dir="rtl">
+
+## بالعربية
+
+قل لماذا تحتاجه وكم يمكنك أن تدفع. يعرض Specs Appeal الأفضل لك، ويشرح كل جزء بكلمات بسيطة.
+
+- اختر لابتوبًا أو هاتفًا أو سيارة، باليورو أو بالجنيه المصري
+- قل ماذا تحتاج: دراسة أو ألعاب أو هندسة أو عائلة
+- اعرف ما الجيد وما ليس جيدًا
+- قارن حتى ثلاثة جنبًا إلى جنب
+- اعرف من أين يأتي كل سعر وفي أي يوم
+- استخدمه بالإنجليزية أو بالعربية
+
+</div>
 
 ## License
 

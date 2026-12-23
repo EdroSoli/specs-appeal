@@ -62,3 +62,30 @@ def test_saved_data_is_complete():
     for kind in ("laptop", "phone", "car"):
         for land in ("IT", "EG"):
             assert sum(x["kind"] == kind and x["land"] == land for x in data["items"]) >= 12
+
+
+def item(title, price, body="", vendor="", kind="", tags=()):
+    return {"title": title, "body_html": body, "vendor": vendor, "product_type": kind, "handle": "x", "tags": list(tags), "variants": [{"price": str(price), "available": True}]}
+
+
+def test_laptops_from_italy():
+    a = collect.yeppon_laptop(item("HP DQ3T9AT EliteBook 8 G2i Notebook 14 '' Intel Core Ultra 7 355 16 GB RAM 512 GB SSD", 1824, "Peso 1,39 kg. Schermo 300 cd/m² OLED", "HP", "Notebook"), "2026-12-23")
+    assert a["name"] == "HP EliteBook 8 G2i" and a["parts"]["chip"].endswith("355") and a["parts"]["ram"] == 16 and a["parts"]["weight"] == 1.39 and a["land"] == "IT" and not a["used"]
+    b = collect.yeppon_laptop(item("Lenovo ThinkPad T14 G1 AMD Ryzen 5 Pro 4650U 8GB RAM 256GB SSD 14' [Grade A]", 263, "", "LENOVO", "Notebook"), "2026-12-23")
+    assert b["used"] and b["name"].startswith("Lenovo ThinkPad T14")
+
+
+def test_phone_names_are_not_chips():
+    body = "Processore MediaTek Dimensity 6300, 4 GB RAM, batteria 5.000 mAh, display 6,7''"
+    a = collect.yeppon_phone(item("Samsung Galaxy A17 5G Smartphone 128GB 4GB RAM 6.7''", 220, body, "SAMSUNG"), "2026-12-23")
+    assert a["parts"]["chip"] == "Dimensity 6300" and a["parts"]["battery"] == 5000 and a["parts"]["years"] == 5 and a["os"] == "Android"
+    b = collect.yeppon_phone(item("Apple iPhone 13 128GB Blue 6.1' [Grade B]", 331, "", "APPLE"), "2026-12-23")
+    assert b["used"] and b["parts"]["chip"] == "A15" and b["parts"]["inch"] == 6.1 and b["parts"]["years"] == 2
+    assert collect.yeppon_phone(item("Custodia iPhone 13 128GB", 80), "2026-12-23") is None
+
+
+def test_arabic_shop():
+    a = collect.dream(item("سامسونج جالاكسي A07", 9990, "الشاشة: 6.7 بوصة المعالج: Helio G99 الذاكرة: 4 جيجا رام التخزين: 64 جيجا البطارية: 5000 مللي أمبير"), "2026-12-23")
+    assert a["name"] == "Samsung Galaxy A07" and a["parts"]["ram"] == 4 and a["parts"]["disk"] == 64 and a["land"] == "EG"
+    b = collect.dream(item("لابتوب ASUS Vivobook 15، Core 7 150U، رام 8GB، SSD 512GB، شاشة 15.6 بوصة FHD", 36499, "", "ASUS", tags=["collection:laptop"]), "2026-12-23")
+    assert b["name"] == "ASUS Vivobook 15" and b["parts"]["disk"] == 512

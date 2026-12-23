@@ -10,7 +10,7 @@ test("nothing far over the budget, and only a little over with less points", () 
   }
 });
 test("gaming needs a graphics card", () => { for (const land of ["IT", "EG"]) assert.ok(rank({ kind: "laptop", land, needs: ["game"], most: land === "IT" ? 1500 : 80000 })[0].x.marks.game >= 6.5); });
-test("a laptop without a graphics card is far behind for games", () => { const list = rank({ kind: "laptop", needs: ["game"], most: 1500 }); assert.ok(list[0].score - list[1].score > 2); });
+test("a laptop without a graphics card is far behind for games", () => { const list = rank({ kind: "laptop", needs: ["game"], most: 1500 }); for (const r of list) if (r.x.marks.game < 2) assert.ok(list[0].score - r.score > 2, r.x.name); });
 test("a small phone is small, and a family car is large", () => { assert.ok(rank({ kind: "phone", needs: ["hand"] })[0].x.parts.inch <= 6.35); assert.ok(rank({ kind: "car", needs: ["family"], most: 60000 })[0].x.marks.room >= 9); });
 test("wishes are respected", () => {
   assert.ok(rank({ kind: "car", fuel: "electric" }).every((r) => r.x.parts.fuel === "electric")); assert.ok(rank({ kind: "phone", os: "iOS" }).every((r) => /iPhone/.test(r.x.name)));

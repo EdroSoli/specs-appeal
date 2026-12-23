@@ -7,8 +7,8 @@
   const EXTRA = { laptop: ["System", "os", [["", "Any"], ["Windows", "Windows"], ["macOS", "Mac"]]], phone: ["System", "os", [["", "Any"], ["Android", "Android"], ["iOS", "iPhone"]]], car: ["Engine", "fuel", [["", "Any"], ["petrol", "Petrol, diesel, LPG"], ["hybrid", "Hybrid"], ["electric", "Electric"]]] };
   const read = () => { try { return JSON.parse(localStorage.getItem("specs-want")) || {}; } catch { return {}; } };
   const old = read(), want = { kind: KIND[old.kind] ? old.kind : "laptop", land: LANDS[old.land] ? old.land : "IT", state: ["", "new", "used"].includes(old.state) ? old.state : "", needs: Array.isArray(old.needs) ? old.needs : ["study"], slide: old.slide ?? 45, os: "", fuel: "" };
-  let shown = PAGE, picked = new Set();
-  const price = (n, land = want.land) => new Intl.NumberFormat(LANDS[land][2], { style: "currency", currency: LANDS[land][1], maximumFractionDigits: 0 }).format(n), nice = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T12:00"));
+  let shown = PAGE, look = "", picked = new Set();
+  const price = (n, land = want.land) => new Intl.NumberFormat(Language.arabic ? "ar-EG-u-nu-latn" : LANDS[land][2], { style: "currency", currency: LANDS[land][1], maximumFractionDigits: 0 }).format(n), nice = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T12:00"));
 
   // The slider moves faster for big prices, and stops on round numbers.
   const span = () => { const all = items.filter((x) => x.kind === want.kind && x.land === want.land).map((x) => x.price); return [Math.min(...all), Math.max(...all)]; };
@@ -28,10 +28,10 @@
     const tick = el("input", { type: "checkbox", checked: picked.has(x.id) }); tick.onchange = () => { tick.checked && picked.size < 3 ? picked.add(x.id) : picked.delete(x.id); tick.checked = picked.has(x.id); tray(); };
     return el("li", { className: i < 3 ? "top" : "" },
       el("div", { className: "place" }, el("b", {}, i + 1), el("span", {}, r.score.toFixed(1))),
-      el("div", { className: "body" }, el("h3", {}, x.name), el("p", { className: "price" }, x.kind === "car" && !x.used ? "from " : x.used && x.kind === "car" ? "about " : "", el("b", {}, price(x.price)), x.used ? el("span", { className: "used" }, "Used") : "", r.over ? el("span", { className: "used" }, "A little over your budget") : ""),
+      el("div", { className: "body" }, el("h3", { "data-raw": "1" }, x.name), el("p", { className: "price" }, x.kind === "car" && !x.used ? "from " : x.used && x.kind === "car" ? "about " : "", el("b", {}, price(x.price)), x.used ? el("span", { className: "used" }, "Used") : "", r.over ? el("span", { className: "used" }, "A little over your budget") : ""),
         r.good.length ? el("p", { className: "good" }, "Good: " + r.good.join(", ") + ".") : "", r.bad.length ? el("p", { className: "bad" }, "But: " + r.bad.join(", ") + ".") : "",
         el("details", {}, el("summary", {}, "Explain it simply"), el("dl", {}, ...Engine.explain(x).flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)]))),
-        el("p", { className: "links" }, el("a", { href: x.url, target: "_blank", rel: "noopener" }, x.land === "EG" && x.kind !== "car" ? "Open in the shop" : "Where the price comes from"), ...Engine.elsewhere(x).map(([n, u]) => el("a", { href: u, target: "_blank", rel: "noopener" }, n)), el("label", { className: "pick" }, tick, " Compare")),
+        el("p", { className: "links" }, el("a", { href: x.url, target: "_blank", rel: "noopener" }, /\.(?:com|net|it)$/.test(x.shop) ? "Open in the shop" : "Where the price comes from"), ...Engine.elsewhere(x).map(([n, u]) => el("a", { href: u, target: "_blank", rel: "noopener" }, n)), el("label", { className: "pick" }, tick, " Compare")),
         el("p", { className: "from" }, `${x.shop}, ${nice(x.day)}`)),
       bars(x, keys));
   }
@@ -47,13 +47,14 @@
     choices($("#states"), [["", "Both"], ["new", "New"], ["used", "Used"]], (v) => want.state === v, (v) => { want.state = v; });
     const [label, key, list] = EXTRA[want.kind]; $("#extra legend").textContent = label; choices($("#extras"), list, (v) => want[key] === v, (v) => { want[key] = v; });
     $("#most").value = want.slide; $("#money").textContent = want.most ? price(want.most) : "any price"; $("#most").setAttribute("aria-valuetext", $("#money").textContent);
-    const list2 = Engine.rank(items, want), best = list2[0], all = items.filter((x) => x.kind === want.kind && x.land === want.land);
+    const words = look.toLowerCase().split(/\s+/).filter(Boolean), list2 = Engine.rank(items, want).filter((r) => words.every((w) => `${r.x.name} ${r.x.parts.chip || ""} ${r.x.parts.graphics || ""}`.toLowerCase().includes(w))), best = list2[0], all = items.filter((x) => x.kind === want.kind && x.land === want.land);
     $("#thing").innerHTML = THING[want.kind]; $(".window").classList.toggle("none", !best); $("#tagname").textContent = best ? best.x.name : "Nothing yet"; $("#tagprice").textContent = best ? price(best.x.price) : "Try a higher budget";
     $("#found").textContent = list2.length ? `${list2.length} of ${all.length} ${KIND[want.kind][1]} fit` : `No ${KIND[want.kind][1]} fit`;
-    $("#note").textContent = !list2.length ? (want.state === "used" && want.land === "IT" && want.kind !== "car" ? "I have only a few used products in Italy. Try New, or look at Swappie, Refurbed or Back Market." : "Move the budget up, or take away a wish.") : want.needs.length ? "" : "Choose what you need it for, and the order changes.";
+    $("#note").textContent = !list2.length ? "Move the budget up, or take away a wish." : want.needs.length ? "" : "Choose what you need it for, and the order changes.";
     $("#list").replaceChildren(...list2.slice(0, shown).map(card)); $("#more").hidden = list2.length <= shown;
   }
   $("#most").oninput = (e) => { want.slide = +e.target.value; shown = PAGE; draw(); };
+  let wait; $("#name").oninput = (e) => { clearTimeout(wait); wait = setTimeout(() => { look = e.target.value; shown = PAGE; draw(); }, 200); };
   $("#form").onsubmit = (e) => e.preventDefault();
   $("#more").onclick = () => { shown += PAGE; draw(); };
   $("#clear").onclick = () => { picked.clear(); tray(); draw(); };
@@ -65,6 +66,6 @@
   };
   $("#versus").onclick = (e) => { if (e.target === $("#versus")) $("#versus").close(); };
   $("#made").textContent = nice(made);
-  $("#sources").append("Prices in Egypt for laptops and phones come from the open product lists of ", el("a", { href: "https://compumarts.com" }, "CompuMarts"), " and ", el("a", { href: "https://kimostore.net" }, "Kimo Store"), ". The other prices are written by hand from guides and price lists, and every card names its source and the day.");
+  $("#sources").append("Laptops and phones come from the open product lists of these shops: ", el("a", { href: "https://www.yeppon.it" }, "Yeppon"), ", ", el("a", { href: "https://compumarts.com" }, "CompuMarts"), ", ", el("a", { href: "https://kimostore.net" }, "Kimo Store"), ", ", el("a", { href: "https://dream2000.com" }, "Dream 2000"), ". ", "The other prices are written by hand from guides and price lists, and every card names its source and the day.");
   draw();
 })();

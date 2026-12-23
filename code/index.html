@@ -7,6 +7,7 @@
 <meta name="description" content="You don't know what to buy? Say what you need and how much you have. Specs Appeal ranks laptops, phones and cars for you, in simple words.">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="language.js"></script><script src="arabic.js"></script>
 </head>
 <body data-kind="laptop">
 <header class="wide"><a class="name" href="./">Specs<b>Appeal</b></a><nav><a href="#how">How it works</a></nav></header>
@@ -23,9 +24,9 @@
 <fieldset class="step" id="extra"><legend></legend><div class="picks" id="extras"></div></fieldset>
 </form>
 </div>
-<div class="window" aria-hidden="true"><div class="thing" id="thing"></div><div class="tag"><small>best for you</small><b id="tagname"></b><span id="tagprice"></span></div></div>
+<div class="window" aria-hidden="true"><div class="thing" id="thing"></div><div class="tag"><small>best for you</small><b id="tagname" data-raw></b><span id="tagprice"></span></div></div>
 </section>
-<section class="wide" id="results"><div class="head"><h2 id="found" role="status"></h2><p id="note"></p></div><ol id="list"></ol><p class="center"><button type="button" id="more" class="plain" hidden>Show more</button></p></section>
+<section class="wide" id="results"><div class="head"><h2 id="found" role="status"></h2><p id="note"></p><input id="name" type="search" aria-label="Look for a name" placeholder="Look for a name, like ThinkPad" autocomplete="off"></div><ol id="list"></ol><p class="center"><button type="button" id="more" class="plain" hidden>Show more</button></p></section>
 <section class="wide how" id="how"><h2>How it works</h2><div class="three"><p><b>Marks, not magic.</b> Every product has marks from 0 to 10, like speed, battery or room. They come from its parts, with the same rules for all. Nobody pays to be higher.</p><p><b>Your needs decide.</b> When you choose "Gaming", the graphics card counts most. When you choose "Carry it every day", the weight and the battery count most. A good price helps a little.</p><p><b>Estimates, not tests.</b> I did not test these products. The marks for cars are my own estimates. Use the ranking to make a short list, then read a review and try it in a shop.</p></div><p id="sources"></p></section>
 </main>
 <footer class="wide"><p>Made by <a href="https://edrosoli.github.io/">Abdallah Soliman</a>. The idea of the questions comes from <a href="https://github.com/ahmedmetered/perfume-finder">Perfume Finder</a> by Ahmed Metered. No adverts, and no money from the shops. Prices read on <span id="made"></span>.</p></footer>
