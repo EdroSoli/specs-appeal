@@ -1,12 +1,12 @@
 # Specs Appeal
 
-[![Tests](https://github.com/EdroSoli/specs-appeal/actions/workflows/tests.yml/badge.svg)](https://github.com/EdroSoli/specs-appeal/actions/workflows/tests.yml)
+[![Tests](https://github.com/abdallahmsoliman/specs-appeal/actions/workflows/tests.yml/badge.svg)](https://github.com/abdallahmsoliman/specs-appeal/actions/workflows/tests.yml)
 
 **For people who want to buy a laptop, a phone or a car, and do not speak "specs".**
 
 ![The first page of Specs Appeal, with its questions](assets/home.png)
 
-**Status:** Online. [Try it live](https://edrosoli.github.io/specs-appeal/)
+**Status:** Online. [Try it live](https://abdallahmsoliman.github.io/specs-appeal/)
 
 **Built with:** JavaScript, HTML, CSS, Python
 
@@ -27,7 +27,7 @@ Say what you need it for and how much you can pay. Specs Appeal shows the best o
 
 ## Start it
 
-[Open it online](https://edrosoli.github.io/specs-appeal/), or download the project and open `code/index.html` in your browser. You need nothing else.
+[Open it online](https://abdallahmsoliman.github.io/specs-appeal/), or download the project and open `code/index.html` in your browser. You need nothing else.
 
 ![Cars for the needs of the user](assets/cars.png)
 
@@ -110,4 +110,4 @@ To add a product by hand, open `code/data/by_hand.json` and write the price, the
 
 The code is MIT, see [LICENSE](LICENSE). Names and brands belong to their owners. This project is not connected to any shop or brand.
 
-Made by [Abdallah Soliman](https://edrosoli.github.io/) · [LinkedIn](https://www.linkedin.com/in/abdallah392)
+Made by [Abdallah Soliman](https://abdallahmsoliman.github.io/) · [LinkedIn](https://www.linkedin.com/in/abdallah392)
